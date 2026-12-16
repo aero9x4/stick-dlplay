@@ -6,36 +6,56 @@
 <title>stick-dlplay · web flasher</title>
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
-  :root { --bg:#14161a; --card:#1d2026; --fg:#eef1f4; --dim:#9aa3ad; --accent:#7fd4ff; }
+  :root { --bg:#14161a; --card:#1d2026; --fg:#eef1f4; --dim:#9aa3ad; --accent:#7fd4ff; --ok:#8ee6b0; --warn:#ffd9a8; }
   * { box-sizing: border-box; }
   body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
          font:15px/1.55 ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,sans-serif;
-         display:flex; align-items:center; justify-content:center; padding:28px 18px; }
-  main { width:100%; max-width:540px; }
+         display:flex; align-items:flex-start; justify-content:center; padding:28px 18px; }
+  main { width:100%; max-width:560px; }
   h1 { font-size:26px; margin:0 0 4px; text-align:center; }
+  h2 { font-size:16px; margin:0 0 10px; }
   .sub { text-align:center; color:var(--dim); margin-bottom:20px; font-size:14px; }
-  .card { background:var(--card); border:1px solid #2a2f37; border-radius:16px; padding:20px; }
+  .card { background:var(--card); border:1px solid #2a2f37; border-radius:16px; padding:20px; margin-bottom:16px; }
   esp-web-install-button { display:block; }
   esp-web-install-button button,
   esp-web-install-button::part(button) { display:block; width:100%; padding:14px 18px; border:0;
     border-radius:12px; background:var(--accent); color:#0d1a22; font:inherit; font-weight:700;
     font-size:16px; cursor:pointer; }
   esp-web-install-button [slot="unsupported"], esp-web-install-button [slot="not-allowed"] {
-    display:block; padding:14px; border-radius:12px; background:#2c2a22; color:#ffd9a8;
+    display:block; padding:14px; border-radius:12px; background:#2c2a22; color:var(--warn);
     font-size:14px; text-align:center; }
-  ol { margin:16px 0 0; padding-left:20px; color:#d7dde3; font-size:14px; }
+  ol { margin:14px 0 0; padding-left:20px; color:#d7dde3; font-size:14px; }
   li { margin:7px 0; }
   code { background:#262b33; padding:1px 6px; border-radius:6px; font-size:13px; }
-  .warn { margin-top:16px; padding:12px 14px; border-radius:10px; background:#23262c;
-          color:var(--dim); font-size:13px; }
-  footer { text-align:center; color:#6a727c; font-size:12px; margin-top:16px; }
+  .warn { margin-top:14px; padding:12px 14px; border-radius:10px; background:#23262c; color:var(--dim); font-size:13px; }
+  footer { text-align:center; color:#6a727c; font-size:12px; margin-top:14px; }
+  /* demos tool */
+  button.btn { display:block; width:100%; padding:12px 16px; border:0; border-radius:12px; background:var(--ok);
+               color:#0d1f14; font:inherit; font-weight:700; cursor:pointer; }
+  button.btn[disabled] { opacity:.35; cursor:not-allowed; }
+  #drop { border:1.5px dashed #3a424c; border-radius:12px; padding:18px; text-align:center; color:var(--dim);
+          font-size:14px; cursor:pointer; }
+  #drop.over { border-color:var(--accent); color:var(--fg); }
+  #list { list-style:none; margin:14px 0 0; padding:0; }
+  #list li { display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid #262b33; font-size:13px; }
+  #list input[type=checkbox] { width:16px; height:16px; flex:0 0 auto; }
+  #list input.label { flex:1 1 auto; min-width:0; background:#14161a; color:var(--fg); border:1px solid #2f3640;
+                      border-radius:6px; padding:4px 8px; font:inherit; font-size:12px; }
+  #list span.sz { flex:0 0 auto; color:var(--dim); font-variant-numeric:tabular-nums; }
+  #budget { margin:10px 0 0; font-size:13px; color:var(--dim); }
+  #budget b { color:var(--fg); }
+  #budget.full b { color:var(--warn); }
+  pre#log { margin:10px 0 0; padding:10px; background:#101216; border-radius:8px; color:#9fb3c8; font-size:12px;
+            height:110px; overflow:auto; white-space:pre-wrap; display:none; }
 </style>
 </head>
 <body>
 <main>
   <h1>stick-dlplay</h1>
   <div class="sub">Nintendo DS Download Play host for an ESP32-S3 (M5Stack StickS3)</div>
+
   <div class="card">
+    <h2>1 · install the firmware</h2>
     <esp-web-install-button manifest="manifest.json">
       <button slot="activate">Install firmware</button>
       <span slot="unsupported">Use Chrome or Edge on desktop (web serial needs https/localhost).</span>
@@ -45,12 +65,130 @@
       <li>put the stick in <b>download mode</b>: hold the side button, plug USB in, wait for the green blink, let go</li>
       <li>click <b>Install firmware</b> and pick the serial port</li>
       <li><b>unplug and replug</b> when it finishes — the browser cannot reset this board</li>
-      <li>this flashes the firmware only. The <code>demos</code> partition starts empty ("no demos" on the
-          screen) — write your own <code>demos.bin</code> with <code>esptool write-flash 0x1a0000 demos.bin</code></li>
     </ol>
-    <div class="warn">No Nintendo content is included or distributed by this page. Bring your own dumps.</div>
   </div>
-  <footer>MIT · AI-built (see AI_DISCLOSURE.md in the repo) · no ROMs here</footer>
+
+  <div class="card">
+    <h2>2 · load your own demos</h2>
+    <div id="drop">drop a DS Download Station cartridge dump here (<code>.nds</code>), or click to choose a file</div>
+    <input id="file" type="file" accept=".nds,.srl,.bin" hidden>
+    <ul id="list"></ul>
+    <div id="budget">no demos loaded</div>
+    <p style="margin:14px 0 0"><button id="write" class="btn" disabled>Write demos to the stick</button></p>
+    <pre id="log"></pre>
+    <div class="warn">Extraction happens entirely in your browser — the dump never leaves your machine.
+      The stick must be in <b>download mode</b> for the write (same button dance as above). No Nintendo
+      content is included or distributed by this page; bring your own dump.</div>
+  </div>
+
+  <footer>MIT · AI-built (AI_DISCLOSURE.md) · no ROMs here</footer>
 </main>
+
+<script type="module">
+import { extractStation, packDemos, DEMOS_PART_OFFSET, DEMOS_PART_SIZE } from "./station.js";
+import { lzo1xDecompress } from "https://cdn.jsdelivr.net/npm/lzo1x@1.0.1/dist/index.js";
+import { ESPLoader, Transport } from "https://unpkg.com/esptool-js@0.4.5/bundle.js";
+
+const $ = (id) => document.getElementById(id);
+let demos = [];          // { index, title, label, nds, checked }
+let busy = false;
+
+function log(s) { const el = $("log"); el.style.display = "block"; el.textContent += s + "\n"; el.scrollTop = el.scrollHeight; }
+const mb = (n) => (n / 1048576).toFixed(2) + " MB";
+
+function packedSize(items) {
+  let total = 16 + 32 * items.length; total = (total + 15) & ~15;
+  for (const it of items) total += (it.nds.length + 15) & ~15;
+  return total;
+}
+
+function render() {
+  const ul = $("list"); ul.innerHTML = "";
+  demos.forEach((d, i) => {
+    const li = document.createElement("li");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = d.checked;
+    cb.addEventListener("change", () => {
+      d.checked = cb.checked;
+      if (d.checked && packedSize(demos.filter(x => x.checked)) > DEMOS_PART_SIZE) { d.checked = false; cb.checked = false; }
+      updateBudget();
+    });
+    const lab = document.createElement("input"); lab.className = "label"; lab.value = d.label; lab.maxLength = 23;
+    lab.addEventListener("input", () => { d.label = lab.value.slice(0, 23); });
+    const sz = document.createElement("span"); sz.className = "sz"; sz.textContent = mb(d.nds.length);
+    li.append(cb, lab, sz); ul.append(li);
+  });
+  updateBudget();
+}
+
+function updateBudget() {
+  const sel = demos.filter(d => d.checked);
+  const used = sel.length ? packedSize(sel) : 0;
+  const el = $("budget");
+  el.innerHTML = `selected ${sel.length} / ${demos.length} · <b>${mb(used)}</b> of ${mb(DEMOS_PART_SIZE)} ` +
+                 `<span style="color:#7a8591">(packed &amp; 16-byte aligned)</span>`;
+  el.className = used > DEMOS_PART_SIZE * 0.98 ? "full" : "";
+  $("write").disabled = busy || sel.length === 0 || used > DEMOS_PART_SIZE;
+}
+
+async function loadFile(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const t0 = performance.now();
+  let res;
+  try { res = extractStation(buf, (b, sz) => lzo1xDecompress(b, sz)); }
+  catch (e) { res = { demos: [], skipped: 0 }; }
+  demos = res.demos.map(d => ({ ...d, checked: false }));
+  // default: tick everything that fits, in order (tiny blobs like the station client are left unticked)
+  for (const d of demos) {
+    if (d.nds.length < 65536) continue;
+    if (packedSize(demos.filter(x => x.checked).concat([d])) <= DEMOS_PART_SIZE) d.checked = true;
+  }
+  render();
+  $("drop").textContent = demos.length
+    ? `${file.name}: found ${demos.length} demo${demos.length > 1 ? "s" : ""} in ${Math.round(performance.now() - t0)} ms`
+    : `${file.name}: no LZOn multiboot demos found — is this a Download Station cart dump?`;
+}
+
+// ---- flashing the demos partition ----
+async function flashDemos(blob) {
+  if (!("serial" in navigator)) { alert("Web Serial needs Chrome/Edge on desktop, served from https or localhost."); return; }
+  busy = true; updateBudget();
+  let transport;
+  try {
+    const port = await navigator.serial.requestPort();
+    transport = new Transport(port, true);
+    const terminal = { clean() {}, writeLine(s) { log(String(s)); }, write(s) { log(String(s)); } };
+    const loader = new ESPLoader({ transport, baudrate: 921600, terminal });
+    log("connecting… (stick in download mode)");
+    const chip = await loader.main();
+    log("chip: " + chip + " — writing " + mb(blob.length) + " to 0x" + DEMOS_PART_OFFSET.toString(16));
+    await loader.writeFlash({
+      fileArray: [{ data: blob, address: DEMOS_PART_OFFSET }],
+      flashSize: "keep", flashMode: "keep", flashFreq: "keep",
+      eraseAll: false, compress: true,
+      reportProgress: (fi, written, total) => { if (written === total || written % 262144 < 4096) log(`  ${Math.round(100 * written / total)}%  ${mb(written)}`); },
+    });
+    log("done ✔ — unplug and replug the stick, then pick your demo with BtnA");
+  } catch (e) {
+    log("error: " + (e && e.message ? e.message : e));
+  } finally {
+    try { await transport?.disconnect(); } catch {}
+    busy = false; updateBudget();
+  }
+}
+
+$("drop").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+["dragenter", "dragover"].forEach(ev => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("drop").addEventListener(ev, () => $("drop").classList.remove("over")));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+$("write").addEventListener("click", async () => {
+  const sel = demos.filter(d => d.checked).map(d => ({ label: d.label, nds: d.nds }));
+  if (!sel.length) return;
+  await flashDemos(packDemos(sel));
+});
+
+// for the curious / automation: expose the module API
+window.stickDlplay = { extractStation, packDemos, get demos() { return demos; }, loadFile };
+</script>
 </body>
 </html>

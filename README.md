@@ -67,6 +67,23 @@ esptool --baud 921600 write-flash \
   0x1a0000 demos.bin
 ```
 
+
+### …or entirely in the browser
+
+The web flasher at `webflasher/` does the whole pipeline in the page
+(`station.js` + the MIT `lzo1x` decoder from a CDN + `esptool-js` for the write):
+
+1. **load your demo section**: drop your station cart dump on it
+2. it unpacks the `LZOn` demos (lzo1x in your tab — the dump never leaves the machine),
+   lists them with banner titles + sizes, and ticks a pack that fits the 6.38 MB partition
+3. untick / tick / rename labels (max 23 chars), then **Write demos to the stick**
+   (stick in download mode, same button dance) → esptool-js erases and writes the
+   `demos` partition at `0x1a0000`
+4. unplug/replug, press **BtnA** on the stick to pick the demo
+
+The CLI (`extract_station.py` + `pack_demos.py` + `esptool`) does the same thing for
+scripting / CI.
+
 ## Build from source
 
 Requires `arduino-cli` + the esp32 core 3.3.x (esp32s3) + M5Unified/M5GFX.
@@ -109,5 +126,6 @@ comments and in `tools/gen_snippets.py`.
 
 Code: **MIT** (see `LICENSE`). Built by an AI agent — see **`AI_DISCLOSURE.md`**.
 Protocol documentation: Martin Korth (GBATEK / nocash); DSWifi DL by Antonio Niño Díaz
-(MIT); FIX94's wii-ds-rom-sender. Big thanks to the DS homebrew scene for keeping this
+(MIT); FIX94's wii-ds-rom-sender. Web flasher: esp-web-tools / esptool-js (Apache-2.0),
+lzo1x (MIT). Big thanks to the DS homebrew scene for keeping this
 hardware alive.
