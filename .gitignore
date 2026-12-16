@@ -9,5 +9,4 @@ firmware/ds_host/secrets.h
 
 # build output
 build*/
-webflasher/*.bin
 .DS_Store

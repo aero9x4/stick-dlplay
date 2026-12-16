@@ -29,6 +29,10 @@ DS Lite with a DS Download Station Vol 1 dump (Mario Kart DS demo boots).
   multiboots; an unsigned homebrew `.nds` (no signature) will boot only on a **FlashMe'd**
   / signature-patched DS.
 
+**Tested:** DS Lite + StickS3, Mario Kart DS demo from *DS Download Station Volume 1 (USA)*
+(boots); the web flasher's extractor also works with other Download Station volumes
+(Vol 2+, different dump) — any cart that stores its demos as `LZOn` lzo1x multiboots.
+
 ## Install (web flasher)
 
 Open `webflasher/` from `https://` or `localhost` (web serial needs a secure context),
