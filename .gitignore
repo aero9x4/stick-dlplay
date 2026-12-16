@@ -1,0 +1,13 @@
+# NO Nintendo content in this repo — never commit these
+*.nds
+demos/
+demos.bin
+*.bcn
+*.mln
+*.pcap
+firmware/ds_host/secrets.h
+
+# build output
+build*/
+webflasher/*.bin
+.DS_Store

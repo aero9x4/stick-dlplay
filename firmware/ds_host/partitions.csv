@@ -1,0 +1,6 @@
+# name,   type, subtype, offset,   size      (app partitions must be 64k aligned)
+# single app slot + `demos` data partition (4 demos, packed by ds-station/pack_demos.py)
+nvs,      data, nvs,     0x009000, 0x006000
+otadata,  data, ota,     0x00F000, 0x002000
+app0,     app,  ota_0,   0x020000, 0x180000
+demos,    data, 0x40,    0x1A0000, 0x660000
