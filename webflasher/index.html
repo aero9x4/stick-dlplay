@@ -148,6 +148,14 @@ async function loadFile(file) {
     : `${file.name}: no LZOn multiboot demos found — is this a Download Station cart dump?`;
 }
 
+// esptool-js 0.4.5 takes file data as a *binary string* (it calls charCodeAt on it),
+// so convert the packed Uint8Array in chunks
+function u8ToBinaryString(u8) {
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < u8.length; i += CH) s += String.fromCharCode.apply(null, u8.subarray(i, i + CH));
+  return s;
+}
+
 // ---- flashing the demos partition ----
 async function flashDemos(blob) {
   if (!("serial" in navigator)) { alert("Web Serial needs Chrome/Edge on desktop, served from https or localhost."); return; }
@@ -162,7 +170,7 @@ async function flashDemos(blob) {
     const chip = await loader.main();
     log("chip: " + chip + " — writing " + mb(blob.length) + " to 0x" + DEMOS_PART_OFFSET.toString(16));
     await loader.writeFlash({
-      fileArray: [{ data: blob, address: DEMOS_PART_OFFSET }],
+      fileArray: [{ data: u8ToBinaryString(blob), address: DEMOS_PART_OFFSET }],
       flashSize: "keep", flashMode: "keep", flashFreq: "keep",
       eraseAll: false, compress: true,
       reportProgress: (fi, written, total) => { if (written === total || written % 262144 < 4096) log(`  ${Math.round(100 * written / total)}%  ${mb(written)}`); },
