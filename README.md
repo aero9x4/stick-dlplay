@@ -35,7 +35,7 @@ DS Lite with a DS Download Station Vol 1 dump (Mario Kart DS demo boots).
 
 ## Install (web flasher)
 
-Open `webflasher/` from `https://` or `localhost` (web serial needs a secure context),
+Open `docs/` from `https://` or `localhost` (web serial needs a secure context),
 in Chrome/Edge:
 
 1. put the stick in **download mode**: hold the side button, plug USB in, wait for the
@@ -65,16 +65,16 @@ partitions + app + demos) in one go, whatever port is in download mode:
 
 ```bash
 esptool --baud 921600 write-flash \
-  0x0      webflasher/bootloader.bin \
-  0x8000   webflasher/partitions.bin \
-  0x20000  webflasher/app.bin \
+  0x0      docs/bootloader.bin \
+  0x8000   docs/partitions.bin \
+  0x20000  docs/app.bin \
   0x1a0000 demos.bin
 ```
 
 
 ### …or entirely in the browser
 
-The web flasher at `webflasher/` does the whole pipeline in the page
+The web flasher at `docs/` does the whole pipeline in the page
 (`station.js` + the MIT `lzo1x` decoder from a CDN + `esptool-js` for the write):
 
 1. **load your demo section**: drop your station cart dump on it
