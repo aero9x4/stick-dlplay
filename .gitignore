@@ -10,3 +10,6 @@ firmware/ds_host/secrets.h
 # build output
 build*/
 .DS_Store
+
+# merged image for Launcher/M5Burner catalog entries (uploaded to releases)
+release/
