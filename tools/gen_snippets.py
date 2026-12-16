@@ -3,7 +3,7 @@
 from the demo's own .nds banner, and emit a C header for the esp32 host firmware."""
 import struct, sys, os
 
-def build_datablock(nds_path, username="kuma", fav_color=0, max_players=1):
+def build_datablock(nds_path, username="NDS", fav_color=0, max_players=1):
     raw = open(nds_path, "rb").read()
     icon_off = struct.unpack_from("<I", raw, 0x68)[0]
     b = raw[icon_off:icon_off + 0xA40]

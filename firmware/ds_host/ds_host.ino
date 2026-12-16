@@ -76,9 +76,9 @@ static bool build_snippets(uint32_t base) {
   uint8_t d[0x372];
   memset(d, 0, sizeof(d));
   d[0x220] = 0x00;                 // favourite colour
-  d[0x221] = 4;                    // username "kuma"
-  d[0x222]='k'; d[0x223]=0; d[0x224]='u'; d[0x225]=0;
-  d[0x226]='m'; d[0x227]=0; d[0x228]='a'; d[0x229]=0;
+  d[0x221] = 3;                    // username "NDS"
+  d[0x222]='N'; d[0x223]=0; d[0x224]='D'; d[0x225]=0;
+  d[0x226]='S'; d[0x227]=0;
   d[0x236] = 1;                    // max players incl. host
 
   uint8_t t[4];

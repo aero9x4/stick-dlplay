@@ -3,7 +3,7 @@
 esp32 `demos` data partition.
 
 usage:  pack_demos.py [label=path.nds ...]        (default set below)
-output: ~/m5-kuma/ds_host/demos.bin
+output: firmware/ds_host/demos.bin (or ../ds_host/demos.bin)
 
 layout:
     0x00  4s   magic b"KDS1"
@@ -22,7 +22,9 @@ DEFAULT = [
     ("DK PUSH",      "demos/ATTEpush.nds"),
 ]
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "ds_host", "demos.bin")
+OUT = (os.path.join(HERE, "..", "firmware", "ds_host", "demos.bin")
+       if os.path.isdir(os.path.join(HERE, "..", "firmware", "ds_host"))
+       else os.path.join(HERE, "..", "ds_host", "demos.bin"))
 MAX_PART = 0x660000
 
 
